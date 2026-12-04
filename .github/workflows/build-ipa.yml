@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract iOS project
-        run: unzip -q Libus-Photo-Studio-v3-Intel-Fix3.zip
+        run: unzip -q Libus-Photo-Studio-v3-Intel-Fix4.zip
 
       - name: Validate iOS project and fixed Swift calls
         run: python3 PhotoStudioIOS/scripts/validate-project.py
