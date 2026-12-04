@@ -1,0 +1,1 @@
+# Libus-Photo-Studio-v3-Intel-Fix2
