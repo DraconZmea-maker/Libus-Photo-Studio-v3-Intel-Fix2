@@ -1,4 +1,4 @@
-name: Inspect AOT-GAN Core ML
+name: Build Libus Photo Studio v3 Intel IPA
 
 on:
   workflow_dispatch:
@@ -9,14 +9,26 @@ permissions:
   contents: read
 
 jobs:
-  probe:
+  build:
     runs-on: macos-15-intel
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect AOT model interface
-        run: |
-          mkdir -p ai/compiled
-          curl --fail --location --retry 5 --retry-delay 5 'https://raw.githubusercontent.com/john-rocky/Inpainting-CoreML/f9e3ce80372a0432ccc24c96af1464d71d395973/AOT-GAN-for-Inpainting-CoreML/aotgan.mlmodel' --output ai/aotgan.mlmodel
-          echo '6090945f20e4971113457fa0bb90bca42e4569dcaf9ab7c183d2749ee4718b68  ai/aotgan.mlmodel' | shasum -a 256 -c -
-          xcrun coremlcompiler compile ai/aotgan.mlmodel ai/compiled
-          xcrun swift -e 'import CoreML; import Foundation; let model = try MLModel(contentsOf: URL(fileURLWithPath: "ai/compiled/aotgan.mlmodelc", isDirectory: true)); for (name,desc) in model.modelDescription.inputDescriptionsByName { print("AOT INPUT", name, desc.multiArrayConstraint?.shape ?? [], desc.multiArrayConstraint?.dataType.rawValue ?? -1) }; for (name,desc) in model.modelDescription.outputDescriptionsByName { print("AOT OUTPUT", name, desc.multiArrayConstraint?.shape ?? [], desc.multiArrayConstraint?.dataType.rawValue ?? -1) }'
+
+      - name: Extract iOS project
+        run: unzip -q Libus-Photo-Studio-v3-Intel-Fix3.zip
+
+      - name: Validate iOS project and fixed Swift calls
+        run: python3 PhotoStudioIOS/scripts/validate-project.py
+
+      - name: Build unsigned IPA and bundle offline models
+        run: bash PhotoStudioIOS/scripts/build-ipa.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Libus-Photo-Studio-v3-Intel-unsigned-IPA
+          path: Libus-Photo-Studio-v3-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
