@@ -1,0 +1,34 @@
+name: Build Libus Photo Studio v3 Intel IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract iOS project
+        run: unzip -q Libus-Photo-Studio-v3-Intel-Fix2.zip
+
+      - name: Validate iOS project and fixed Swift calls
+        run: python3 PhotoStudioIOS/scripts/validate-project.py
+
+      - name: Build unsigned IPA and bundle offline models
+        run: bash PhotoStudioIOS/scripts/build-ipa.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Libus-Photo-Studio-v3-Intel-unsigned-IPA
+          path: Libus-Photo-Studio-v3-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
