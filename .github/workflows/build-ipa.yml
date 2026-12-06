@@ -15,18 +15,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Extract iOS project
-        run: unzip -q Libus-Photo-Studio-v3.2-Intel-Update.zip
+        run: unzip -q Libus-Photo-Studio-v3.2-Intel-Update-build7.zip
       - name: Validate iOS project
         run: python3 PhotoStudioIOS/scripts/validate-project.py
       - name: Build unsigned IPA and bundle offline models
         run: bash PhotoStudioIOS/scripts/build-ipa.sh
       - name: Name versioned IPA
-        run: mv Libus-Photo-Studio-v3-unsigned.ipa Libus-Photo-Studio-v3.2-build6-unsigned.ipa
+        run: mv Libus-Photo-Studio-v3-unsigned.ipa Libus-Photo-Studio-v3.2-build7-unsigned.ipa
       - name: Upload IPA archive
         uses: actions/upload-artifact@v4
         with:
-          name: Libus-Photo-Studio-v3.2-Intel-build6-unsigned-IPA
-          path: Libus-Photo-Studio-v3.2-build6-unsigned.ipa
+          name: Libus-Photo-Studio-v3.2-Intel-build7-unsigned-IPA
+          path: Libus-Photo-Studio-v3.2-build7-unsigned.ipa
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
